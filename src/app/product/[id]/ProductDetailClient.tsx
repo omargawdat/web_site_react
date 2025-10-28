@@ -7,6 +7,7 @@ import { Product } from '@/types';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import ProductCard from '@/components/ProductCard';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import { getCategoryInfo } from '@/lib/data/mockData';
 
 interface ProductDetailClientProps {
@@ -18,6 +19,8 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
   const [localQuantity, setLocalQuantity] = useState(1);
   const [showSpecs, setShowSpecs] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
   const { items, addItem, updateQuantity, removeItem, openCart } = useCartStore();
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore();
 
@@ -34,31 +37,39 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
   const isInCart = !!cartItem;
   const cartQuantity = cartItem?.quantity || 0;
 
-  const handleAddToCart = () => {
-    addItem(product, localQuantity);
-    setLocalQuantity(1); // Reset local quantity after adding
+  const handleAddToCart = async () => {
+    setIsAddingToCart(true);
+    try {
+      // Simulate async operation
+      await new Promise(resolve => setTimeout(resolve, 300));
+      addItem(product, localQuantity);
+      const addedQty = localQuantity;
+      setLocalQuantity(1); // Reset local quantity after adding
 
-    toast.success(
-      (t) => (
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{product.emoji}</span>
-          <div className="flex-1">
-            <p className="font-medium text-gray-900">Added {localQuantity} to cart!</p>
-            <p className="text-sm text-gray-600">{product.name}</p>
+      toast.success(
+        (t) => (
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">{product.emoji}</span>
+            <div className="flex-1">
+              <p className="font-medium text-gray-900">Added {addedQty} to cart!</p>
+              <p className="text-sm text-gray-600">{product.name}</p>
+            </div>
+            <button
+              onClick={() => {
+                toast.dismiss(t.id);
+                openCart();
+              }}
+              className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors"
+            >
+              View Cart
+            </button>
           </div>
-          <button
-            onClick={() => {
-              toast.dismiss(t.id);
-              openCart();
-            }}
-            className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors"
-          >
-            View Cart
-          </button>
-        </div>
-      ),
-      { duration: 3000 }
-    );
+        ),
+        { duration: 3000 }
+      );
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   const handleUpdateCart = (newQuantity: number) => {
@@ -246,14 +257,19 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
                   {/* Primary Action Button */}
                   <button
                     onClick={isInCart ? openCart : handleAddToCart}
-                    disabled={!product.inStock}
+                    disabled={!product.inStock || isAddingToCart}
                     className={`flex-1 h-14 rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2 ${
                       isInCart
                         ? 'bg-green-600 hover:bg-green-700 text-white'
                         : 'bg-green-600 hover:bg-green-700 text-white'
                     }`}
                   >
-                    {isInCart ? (
+                    {isAddingToCart ? (
+                      <>
+                        <LoadingSpinner size="sm" color="white" />
+                        <span>Adding...</span>
+                      </>
+                    ) : isInCart ? (
                       <>
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -275,35 +291,49 @@ export default function ProductDetailClient({ product, relatedProducts }: Produc
               {/* Secondary Actions */}
               <div className="flex gap-3 pt-2">
                 <button
-                  onClick={() => {
-                    if (isWishlisted) {
-                      removeFromWishlist(product.id);
-                      toast.success('Removed from favorites');
-                    } else {
-                      addToWishlist(product);
-                      toast.success('Added to favorites');
+                  onClick={async () => {
+                    setIsTogglingWishlist(true);
+                    try {
+                      // Simulate async operation
+                      await new Promise(resolve => setTimeout(resolve, 200));
+                      if (isWishlisted) {
+                        removeFromWishlist(product.id);
+                        toast.success('Removed from favorites');
+                      } else {
+                        addToWishlist(product);
+                        toast.success('Added to favorites');
+                      }
+                    } finally {
+                      setIsTogglingWishlist(false);
                     }
                   }}
-                  className={`flex-1 h-12 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
+                  disabled={isTogglingWishlist}
+                  className={`flex-1 h-12 rounded-xl font-medium transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
                     isWishlisted
                       ? 'bg-red-50 border-2 border-red-500 text-red-700'
                       : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  <svg
-                    className={`w-5 h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`}
-                    fill={isWishlisted ? 'currentColor' : 'none'}
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                    />
-                  </svg>
-                  <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
+                  {isTogglingWishlist ? (
+                    <LoadingSpinner size="sm" color="gray" />
+                  ) : (
+                    <>
+                      <svg
+                        className={`w-5 h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`}
+                        fill={isWishlisted ? 'currentColor' : 'none'}
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                        />
+                      </svg>
+                      <span className="hidden sm:inline">{isWishlisted ? 'Saved' : 'Save'}</span>
+                    </>
+                  )}
                 </button>
                 <button
                   onClick={handleShare}

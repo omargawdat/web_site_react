@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { CartItem as CartItemType } from '@/types/cart';
 import { useCartStore } from '@/store/cartStore';
+import LoadingSpinner from './LoadingSpinner';
 
 interface CartItemProps {
   item: CartItemType;
@@ -9,14 +11,29 @@ interface CartItemProps {
 
 export default function CartItem({ item }: CartItemProps) {
   const { updateQuantity, removeItem } = useCartStore();
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const handleIncrement = () => {
-    updateQuantity(item.id, item.quantity + 1);
+  const handleIncrement = async () => {
+    setIsUpdating(true);
+    try {
+      // Simulate async operation
+      await new Promise(resolve => setTimeout(resolve, 150));
+      updateQuantity(item.id, item.quantity + 1);
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
-  const handleDecrement = () => {
+  const handleDecrement = async () => {
     if (item.quantity > 1) {
-      updateQuantity(item.id, item.quantity - 1);
+      setIsUpdating(true);
+      try {
+        // Simulate async operation
+        await new Promise(resolve => setTimeout(resolve, 150));
+        updateQuantity(item.id, item.quantity - 1);
+      } finally {
+        setIsUpdating(false);
+      }
     }
   };
 
@@ -60,22 +77,32 @@ export default function CartItem({ item }: CartItemProps) {
           <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-1 py-1">
             <button
               onClick={handleDecrement}
-              className="w-6 h-6 rounded flex items-center justify-center hover:bg-gray-200 transition-colors text-gray-700"
+              disabled={isUpdating}
+              className="w-6 h-6 rounded flex items-center justify-center hover:bg-gray-200 transition-colors text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Decrease quantity"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-              </svg>
+              {isUpdating ? (
+                <LoadingSpinner size="sm" color="gray" className="!w-3 !h-3" />
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
+                </svg>
+              )}
             </button>
             <span className="w-8 text-center text-sm font-medium text-gray-900">{item.quantity}</span>
             <button
               onClick={handleIncrement}
-              className="w-6 h-6 rounded flex items-center justify-center hover:bg-gray-200 transition-colors text-gray-700"
+              disabled={isUpdating}
+              className="w-6 h-6 rounded flex items-center justify-center hover:bg-gray-200 transition-colors text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Increase quantity"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
+              {isUpdating ? (
+                <LoadingSpinner size="sm" color="gray" className="!w-3 !h-3" />
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              )}
             </button>
           </div>
 

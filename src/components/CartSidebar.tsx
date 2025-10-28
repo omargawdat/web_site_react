@@ -2,10 +2,12 @@
 
 import { useCartStore } from '@/store/cartStore';
 import CartItem from './CartItem';
-import { useEffect } from 'react';
+import LoadingSpinner from './LoadingSpinner';
+import { useEffect, useState } from 'react';
 
 export default function CartSidebar() {
   const { items, isOpen, closeCart, getTotalItems, getTotalPrice } = useCartStore();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const totalItems = getTotalItems();
   const totalPrice = getTotalPrice();
@@ -23,13 +25,25 @@ export default function CartSidebar() {
     };
   }, [isOpen]);
 
+  const handleCheckout = async () => {
+    setIsCheckingOut(true);
+    try {
+      // Simulate checkout process
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      // TODO: Implement actual checkout logic
+      console.log('Proceeding to checkout...');
+    } finally {
+      setIsCheckingOut(false);
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
     <>
-      {/* Backdrop */}
+      {/* Backdrop - Transparent clickable area */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity"
+        className="fixed inset-0 z-40 transition-opacity"
         onClick={closeCart}
         aria-hidden="true"
       />
@@ -104,11 +118,24 @@ export default function CartSidebar() {
             </p>
 
             {/* Checkout Button */}
-            <button className="w-full h-12 bg-green-600 hover:bg-green-700 text-white text-base font-medium rounded-lg transition-colors flex items-center justify-center gap-2">
-              <span>Proceed to Checkout</span>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
+            <button
+              onClick={handleCheckout}
+              disabled={isCheckingOut}
+              className="w-full h-12 bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-base font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              {isCheckingOut ? (
+                <>
+                  <LoadingSpinner size="sm" color="white" />
+                  <span>Processing...</span>
+                </>
+              ) : (
+                <>
+                  <span>Proceed to Checkout</span>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </>
+              )}
             </button>
 
             {/* Continue Shopping */}

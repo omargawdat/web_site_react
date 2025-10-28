@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { Product } from '../types';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
+import LoadingSpinner from './LoadingSpinner';
 
 interface ProductCardProps {
   product: Product;
@@ -13,6 +14,8 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
   const { items, addItem, updateQuantity, removeItem, openCart } = useCartStore();
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore();
 
@@ -27,39 +30,47 @@ export default function ProductCard({ product }: ProductCardProps) {
   const quantity = cartItem?.quantity || 0;
   const isInCart = quantity > 0;
 
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product, 1);
 
-    // Show toast notification
-    toast.success(
-      (t) => (
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{product.emoji}</span>
-          <div className="flex-1">
-            <p className="font-medium text-gray-900">Added to cart!</p>
-            <p className="text-sm text-gray-600">{product.name}</p>
+    setIsAddingToCart(true);
+    try {
+      // Simulate async operation
+      await new Promise(resolve => setTimeout(resolve, 300));
+      addItem(product, 1);
+
+      // Show toast notification
+      toast.success(
+        (t) => (
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">{product.emoji}</span>
+            <div className="flex-1">
+              <p className="font-medium text-gray-900">Added to cart!</p>
+              <p className="text-sm text-gray-600">{product.name}</p>
+            </div>
+            <button
+              onClick={() => {
+                toast.dismiss(t.id);
+                openCart();
+              }}
+              className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors"
+            >
+              View Cart
+            </button>
           </div>
-          <button
-            onClick={() => {
-              toast.dismiss(t.id);
-              openCart();
-            }}
-            className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs font-medium rounded-lg transition-colors"
-          >
-            View Cart
-          </button>
-        </div>
-      ),
-      {
-        duration: 3000,
-        style: {
-          padding: '12px',
-          maxWidth: '500px',
-        },
-      }
-    );
+        ),
+        {
+          duration: 3000,
+          style: {
+            padding: '12px',
+            maxWidth: '500px',
+          },
+        }
+      );
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
@@ -90,32 +101,44 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         {/* Wishlist Button */}
         <button
-          onClick={(e) => {
+          onClick={async (e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (isWishlisted) {
-              removeFromWishlist(product.id);
-              toast.success('Removed from favorites');
-            } else {
-              addToWishlist(product);
-              toast.success('Added to favorites');
+            setIsTogglingWishlist(true);
+            try {
+              // Simulate async operation
+              await new Promise(resolve => setTimeout(resolve, 200));
+              if (isWishlisted) {
+                removeFromWishlist(product.id);
+                toast.success('Removed from favorites');
+              } else {
+                addToWishlist(product);
+                toast.success('Added to favorites');
+              }
+            } finally {
+              setIsTogglingWishlist(false);
             }
           }}
-          className="absolute top-2 right-2 w-[30px] h-[30px] rounded-full bg-white/60 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors z-10"
+          disabled={isTogglingWishlist}
+          className="absolute top-2 right-2 w-[30px] h-[30px] rounded-full bg-white/60 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors z-10 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <svg
-            className={`w-5 h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'}`}
-            fill={isWishlisted ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-            />
-          </svg>
+          {isTogglingWishlist ? (
+            <LoadingSpinner size="sm" color="gray" />
+          ) : (
+            <svg
+              className={`w-5 h-5 ${isWishlisted ? 'fill-red-500 text-red-500' : 'text-gray-600'}`}
+              fill={isWishlisted ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+          )}
         </button>
 
         {/* Product Image Placeholder */}
@@ -147,18 +170,27 @@ export default function ProductCard({ product }: ProductCardProps) {
           {!isInCart ? (
             <button
               onClick={handleAddToCart}
-              disabled={!product.inStock}
+              disabled={!product.inStock || isAddingToCart}
               className="w-full h-[30px] bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg flex items-center justify-center gap-1 transition-all duration-300"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-                />
-              </svg>
-              {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+              {isAddingToCart ? (
+                <>
+                  <LoadingSpinner size="sm" color="white" />
+                  <span>Adding...</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                    />
+                  </svg>
+                  {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+                </>
+              )}
             </button>
           ) : (
             <div className="flex items-center gap-2 w-full h-[30px]">
