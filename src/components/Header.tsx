@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useWishlistStore } from '@/store/wishlistStore';
+import SearchBar from './SearchBar';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -32,26 +33,7 @@ export default function Header() {
 
         {/* Search Bar - Hidden on mobile, shown on tablet+ */}
         <div className="hidden md:flex flex-1 max-w-[539px] mx-auto">
-          <div className="relative w-full">
-            <input
-              type="text"
-              placeholder="search..."
-              className="w-full h-10 md:h-12 px-4 py-2.5 pl-10 border border-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500/20 text-sm text-gray-600"
-            />
-            <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </div>
+          <SearchBar />
         </div>
 
         {/* Right Side Icons */}
