@@ -134,7 +134,7 @@ export default function Header() {
           {/* Icons Group */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Chat Icon - Hidden on mobile */}
-            <button className="hidden lg:block p-2 hover:bg-gray-50 rounded-lg">
+            <Link href="/contact" className="hidden lg:block p-2 hover:bg-gray-50 rounded-lg transition-colors">
               <svg
                 className="w-6 h-6 text-gray-600"
                 fill="none"
@@ -148,7 +148,7 @@ export default function Header() {
                   d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                 />
               </svg>
-            </button>
+            </Link>
 
             {/* Divider - Hidden on mobile */}
             <div className="hidden lg:block h-6 w-px bg-gray-100" />
