@@ -173,7 +173,7 @@ export default function Header() {
                   {/* Dropdown */}
                   <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 animate-fade-in">
                     <Link
-                      href="/settings"
+                      href="/settings?section=profile"
                       onClick={() => setShowUserMenu(false)}
                       className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors flex items-center gap-3"
                     >
@@ -189,7 +189,7 @@ export default function Header() {
                     </Link>
 
                     <Link
-                      href="/settings"
+                      href="/settings?section=addresses"
                       onClick={() => setShowUserMenu(false)}
                       className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors flex items-center gap-3"
                     >
@@ -211,7 +211,7 @@ export default function Header() {
                     </Link>
 
                     <Link
-                      href="/settings"
+                      href="/settings?section=orders"
                       onClick={() => setShowUserMenu(false)}
                       className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors flex items-center gap-3"
                     >
@@ -227,7 +227,7 @@ export default function Header() {
                     </Link>
 
                     <Link
-                      href="/favorites"
+                      href="/settings?section=favorites"
                       onClick={() => setShowUserMenu(false)}
                       className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors flex items-center gap-3"
                     >
